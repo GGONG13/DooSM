@@ -26,3 +26,10 @@ Thumbs.db
 Assets/Modeling/1024fullposition_01.fbx
 Assets/Modeling/1024fullposition_02.fbx
 Assets/Modeling/doosanbobcat_test2_MOD.fbx
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.pdb
+*.obj
