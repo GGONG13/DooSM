@@ -12287,6 +12287,71 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1711314160}
   m_CullTransparentMesh: 1
+--- !u!1 &1748097601
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1748097603}
+  - component: {fileID: 1748097602}
+  - component: {fileID: 1748097604}
+  m_Layer: 0
+  m_Name: ShowGizmos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1748097602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748097601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd66effc98db9154c9d8840537a906ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tiltSource: {fileID: 525846864}
+  lineHeight: 2
+  deviationSideOffset: 0.03
+--- !u!4 &1748097603
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748097601}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.3453517, y: 0.34737563, z: 0.6935464}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1748097604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1748097601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56a086f1024998a4b9d6327c77dfba3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  bracketDriver: {fileID: 634613361}
+  heightZeroOrigin: {fileID: 0}
+  bracketLh: {fileID: 0}
+  bracketRh: {fileID: 0}
+  mmToUnity: 0.001
 --- !u!1 &1794374427
 GameObject:
   m_ObjectHideFlags: 0
@@ -52340,3 +52405,4 @@ SceneRoots:
   - {fileID: 1448051860}
   - {fileID: 634613362}
   - {fileID: 543450651839162220}
+  - {fileID: 1748097603}
