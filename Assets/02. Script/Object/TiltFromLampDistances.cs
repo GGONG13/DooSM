@@ -31,6 +31,10 @@ public class TiltFromLampDistances : MonoBehaviour
     private Vector3 _basePos;
     private Quaternion _baseRot;
 
+    [Header("설정")]
+    [Tooltip("체크하면 회전 방향을 반대로 (위로 안 들리고 아래로 꺼지면 체크)")]
+    public bool reverseDir = false; // 기본값 false
+
     // 기준 포즈에서의 LH/RH 축 로컬 위치·방향
     private Vector3 _lhLocalPos;
     private Vector3 _rhLocalPos;
@@ -64,6 +68,8 @@ public class TiltFromLampDistances : MonoBehaviour
     {
         if (!useInspectorTest) return;
         Apply(rhLampDistMm, lhLampDistMm);
+        Debug.Log($"RH 값 {rhLampDistMm}");        
+        Debug.Log($"LH 값 {lhLampDistMm}");
     }
 
     /// <summary>
@@ -71,16 +77,41 @@ public class TiltFromLampDistances : MonoBehaviour
     /// </summary>
     public void Apply(float rhLampMm, float lhLampMm)
     {
-        // 문서 로직: RH + LH 합의 부호로 어느 쪽으로 기울어지는지 결정
-        // sum > 0f: LH 방향으로 기울어짐, sum < 0f: RH 방향으로 기울어짐
         float sum = rhLampMm + lhLampMm;
 
-        // OVHG 기울임 연출 (이 로직은 그대로 유지)
+        // 1. 기울기 양(Magnitude) 계산 (절대값 사용)
         float n = (toleranceMm > 0f) ? Mathf.Clamp(sum / toleranceMm, -1f, 1f) : 0f;
-        float tiltDeg = n * maxTiltDegAtTolerance;
+        // 순수하게 '얼마나' 기울여야 하는지 각도의 크기만 구합니다.
+        float angleMagnitude = Mathf.Abs(n * maxTiltDegAtTolerance);
 
-        bool useLhPivot = sum >= 0f;
-        ComputeTiltPose(useLhPivot, tiltDeg, out Vector3 targetPos, out Quaternion targetRot);
+        // 움직일 값이 없으면 리턴 (최적화)
+        if (angleMagnitude < 0.001f)
+        {
+            ResetTilt();
+            return;
+        }
+
+        // 2. 피벗 및 회전 방향 결정 (핵심 로직)
+        bool isLeftHigher = sum >= 0f; // 합이 양수면 왼쪽이 높아야 함(Left Up)
+
+        // [중요] 왼쪽이 높아야 하면 -> 축은 '오른쪽'이어야 함 (반대!)
+        bool useLhPivot = !isLeftHigher;
+
+        // 3. 회전 각도 적용
+        // 축이 바뀌었으므로, 위로 들어 올리려면 회전 방향(부호)을 잘 따져야 합니다.
+        // 상황에 따라 +/-가 다를 수 있으므로 reverseDir로 통제합니다.
+
+        // 기본 논리: 
+        // 왼쪽이 들려야 함(isLeftHigher) -> 오른쪽 축 기준 -> 시계 반대 방향(?) 
+        // 오른쪽이 들려야 함(!isLeftHigher) -> 왼쪽 축 기준 -> 시계 방향(?)
+        // 서로 반대 부호
+
+        float finalTiltDeg = isLeftHigher ? angleMagnitude : -angleMagnitude;
+
+        // 만약 방향이 거꾸로라서 바닥으로 파고들면 인스펙터에서 reverseDir을 켜세요
+        if (reverseDir) finalTiltDeg *= -1f;
+
+        ComputeTiltPose(useLhPivot, finalTiltDeg, out Vector3 targetPos, out Quaternion targetRot);
 
         if (!ease || easeDuration <= 0f)
         {
@@ -93,13 +124,8 @@ public class TiltFromLampDistances : MonoBehaviour
             _easeCo = StartCoroutine(EaseMoveRotate(targetPos, targetRot, easeDuration));
         }
 
-        // 🌟🌟🌟 색상 피드백 로직 수정 🌟🌟🌟
-        // LH 오차(lhLampMm)와 RH 오차(rhLampMm)를 각각 전달하여 
-        // TiltColorFeedback이 독립적으로 처리하도록 합니다.
         colorFeedback?.Apply(lhLampMm, rhLampMm, toleranceMm);
-        // 🌟🌟🌟 로직 수정 완료 🌟🌟🌟
     }
-
     /// <summary>
     /// 기준 포즈(_basePos/_baseRot)에서 LH 또는 RH 축 기준 X축 회전 적용한 최종 위치/회전 계산
     /// </summary>

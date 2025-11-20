@@ -11,14 +11,14 @@ public class DrawGizmo : MonoBehaviour
     [Header("이상 라인 옆으로 밀어내기 오프셋 (m 단위)")]
     public float deviationSideOffset = 0.03f;
 
-    private LineRenderer _lhNormal;
-    private LineRenderer _lhCurrent;
-    private LineRenderer _rhNormal;
-    private LineRenderer _rhCurrent;
+    public Transform GizmoGuide;
+
+    // === 통합된 단일 라인 렌더러로 변경 ===
+    private LineRenderer _normalLine; // 흰색 기준선 (LH/RH 통합)
+    private LineRenderer _currentLine; // 녹색 현재선 (LH/RH 통합)
 
     private bool _baseCaptured;
-    private Vector3 _lhBaseDir;
-    private Vector3 _rhBaseDir;
+    private Vector3 _baseDir; // 기준 방향 통합
 
     private void Awake()
     {
@@ -27,11 +27,9 @@ public class DrawGizmo : MonoBehaviour
             tiltSource = GetComponent<TiltFromLampDistances>();
         }
 
-        _lhNormal = CreateLineRenderer("LH_Normal", Color.white, 0.015f);
-        _lhCurrent = CreateLineRenderer("LH_Current", Color.green, 0.02f);
-
-        _rhNormal = CreateLineRenderer("RH_Normal", Color.white, 0.015f);
-        _rhCurrent = CreateLineRenderer("RH_Current", Color.green, 0.02f);
+        // 라인 렌더러를 하나만 나오게 수정
+        _normalLine = CreateLineRenderer("Normal_Line", Color.white, 0.015f);
+        _currentLine = CreateLineRenderer("Current_Line", Color.green, 0.02f);
     }
 
     private LineRenderer CreateLineRenderer(string name, Color color, float width)
@@ -62,20 +60,28 @@ public class DrawGizmo : MonoBehaviour
 
         TryCaptureBase();
 
-        UpdateAxis(
-            tiltSource.bracketLhAxis,
-            _lhNormal,
-            _lhCurrent,
-            _lhBaseDir,
-            tiltSource.lhLampDistMm
-        );
+        // 1. LH와 RH 중 절댓값이 큰 '이상 값'을 선택 (더 많이 기울어진 쪽)
+        float lhDist = tiltSource.lhLampDistMm;
+        float rhDist = tiltSource.rhLampDistMm;
 
+        float selectedDistMm = 0f;
+
+        if (Mathf.Abs(lhDist) >= Mathf.Abs(rhDist))
+        {
+            selectedDistMm = lhDist;
+        }
+        else
+        {
+            selectedDistMm = rhDist;
+        }
+
+        // 2. 통합된 하나의 UpdateAxis 함수 호출
         UpdateAxis(
-            tiltSource.bracketRhAxis,
-            _rhNormal,
-            _rhCurrent,
-            _rhBaseDir,
-            tiltSource.rhLampDistMm
+            GizmoGuide,
+            _normalLine,
+            _currentLine,
+            _baseDir,
+            selectedDistMm
         );
     }
 
@@ -86,6 +92,7 @@ public class DrawGizmo : MonoBehaviour
             return;
         }
 
+        // LH와 RH 모두 0mm일 때를 기준으로 캡처
         bool isBaseState =
             Mathf.Approximately(tiltSource.lhLampDistMm, 0f) &&
             Mathf.Approximately(tiltSource.rhLampDistMm, 0f);
@@ -95,14 +102,9 @@ public class DrawGizmo : MonoBehaviour
             return;
         }
 
-        if (tiltSource.bracketLhAxis != null)
+        if (GizmoGuide != null)
         {
-            _lhBaseDir = tiltSource.bracketLhAxis.up;
-        }
-
-        if (tiltSource.bracketRhAxis != null)
-        {
-            _rhBaseDir = tiltSource.bracketRhAxis.up;
+            _baseDir = GizmoGuide.up; // 하나의 _baseDir에 저장
         }
 
         _baseCaptured = true;
@@ -162,7 +164,9 @@ public class DrawGizmo : MonoBehaviour
         float t = 0f;
         if (!Mathf.Approximately(tiltSource.toleranceMm, 0f))
         {
-            t = Mathf.Clamp(lampDistMm / tiltSource.toleranceMm, -1f, 1f);
+            // t = Mathf.Clamp(lampDistMm / tiltSource.toleranceMm, -1f, 1f);
+            // === 수정: 클램핑 제거 ===
+            t = lampDistMm / tiltSource.toleranceMm;
         }
 
         // 2) 정규화 값을 각도로 매핑
