@@ -6,17 +6,46 @@ using UnityEngine.UI;
 public class UI_ObjectToggle : MonoBehaviour
 {
     public Toggle toggleFrame;
-    public Toggle toggleCowlFrame;
+    public Toggle toggleCow;
     public Toggle toggleOhg;
-    public Toggle toggleOhgCowl;
 
-    public ObjectToggleController controller;
+    public GameObject Frameonoff;
+    public GameObject Cowonoff;
+    public GameObject Ohgonoff;
 
     private void Start()
     {
-        toggleFrame.onValueChanged.AddListener(isOn => controller.ToggleObject("Frame", isOn));
-        toggleCowlFrame.onValueChanged.AddListener(isOn => controller.ToggleObject("Cowl_Frame", isOn));
-        toggleOhg.onValueChanged.AddListener(isOn => controller.ToggleObject("OHG", isOn));
-        toggleOhgCowl.onValueChanged.AddListener(isOn => controller.ToggleObject("OHG_Cowl", isOn));
+        toggleFrame.onValueChanged.AddListener(OnFrameToggle);
+        toggleCow.onValueChanged.AddListener(OnCowToggle);
+        toggleOhg.onValueChanged.AddListener(OnOhgToggle);
+
+        // 초기 UI 상태 반영
+        OnFrameToggle(toggleFrame.isOn);
+        OnCowToggle(toggleCow.isOn);
+        OnOhgToggle(toggleOhg.isOn);
+    }
+
+    private void OnFrameToggle(bool isOn)
+    {
+        if (Frameonoff != null)
+        {
+            Frameonoff.SetActive(isOn);
+        }
+    }
+
+    private void OnCowToggle(bool isOn)
+    {
+        if (Cowonoff != null)
+        {
+            Cowonoff.SetActive(isOn);
+        }
+    }
+
+    private void OnOhgToggle(bool isOn)
+    {
+        if (Ohgonoff != null)
+        {
+            Ohgonoff.SetActive(isOn);
+        }
     }
 }

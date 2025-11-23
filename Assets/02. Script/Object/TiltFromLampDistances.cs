@@ -66,9 +66,13 @@ public class TiltFromLampDistances : MonoBehaviour
 
     private void Update()
     {
-        if (!useInspectorTest) return;
+        if (!useInspectorTest)
+        {
+            return;   // UI에서 제어할 때는 여기 안 탐
+        }
+
         Apply(rhLampDistMm, lhLampDistMm);
-        Debug.Log($"RH 값 {rhLampDistMm}");        
+        Debug.Log($"RH 값 {rhLampDistMm}");
         Debug.Log($"LH 값 {lhLampDistMm}");
     }
 
